@@ -650,3 +650,299 @@ footer {
         transform: translateY(0);
     }
 }
+
+/* =========================
+   AI 衛教輔助頁面
+========================= */
+
+/* 衛教主題選單 */
+#education-topic {
+    width: 100%;
+    padding: 14px;
+    margin-top: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background-color: #ffffff;
+    color: #334155;
+    font-size: 16px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#education-topic:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+/* 衛教內容區塊 */
+.education-content {
+    background-color: #f0f7ff;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 15px;
+    font-size: 16px;
+    line-height: 1.9;
+    color: #334155;
+    min-height: 80px;
+}
+
+/* AI 簡易說明區塊 */
+#ai-content {
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 5px solid #22c55e;
+}
+
+/* 原始衛教內容 */
+#original-content {
+    border-left: 5px solid #3b82f6;
+}
+
+/* 衛教資料來源 */
+#education-source {
+    background-color: #f8fafc;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 10px;
+    line-height: 1.8;
+    color: #64748b;
+}
+
+#education-source a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+#education-source a:hover {
+    text-decoration: underline;
+}
+
+/* =========================
+   AI 智慧衛教聊天介面
+========================= */
+
+.ai-chat-card {
+    padding: 25px;
+    border-radius: 16px;
+    background: #ffffff;
+}
+
+/* 聊天視窗標題 */
+.ai-chat-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.ai-chat-avatar {
+    width: 55px;
+    height: 55px;
+    background: #e0edff;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+}
+
+.ai-chat-header h2 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 22px;
+}
+
+.ai-chat-header p {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* 聊天訊息區域 */
+.chat-messages {
+    height: 420px;
+    overflow-y: auto;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* 共用訊息樣式 */
+.chat-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.message-avatar {
+    width: 38px;
+    height: 38px;
+    background: #dbeafe;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.message-content {
+    max-width: 85%;
+    padding: 14px 18px;
+    border-radius: 15px;
+    line-height: 1.8;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+}
+
+/* AI 回答訊息 */
+.bot-message .message-content {
+    background: #ffffff;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+    border-top-left-radius: 3px;
+}
+
+/* 使用者訊息 */
+.user-message {
+    justify-content: flex-end;
+}
+
+.user-message .message-content {
+    background: #2563eb;
+    color: #ffffff;
+    border-top-right-radius: 3px;
+}
+
+/* 問題輸入區域 */
+.chat-input-area {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+#chat-input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 15px;
+    outline: none;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+#chat-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #dbeafe;
+}
+
+/* 傳送按鈕 */
+#send-button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 15px 22px;
+    font-size: 15px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+}
+
+#send-button:hover {
+    background: #1d4ed8;
+}
+
+#send-button:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+/* 底部注意事項 */
+.chat-footer {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 15px;
+    line-height: 1.6;
+}
+
+/* AI 回答附加資訊 */
+.ai-answer-title {
+    font-size: 17px;
+    font-weight: bold;
+    color: #1e40af;
+    margin-bottom: 10px;
+}
+
+.ai-confidence {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 12px;
+}
+
+.confidence-bar {
+    width: 100%;
+    height: 7px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 8px 0;
+}
+
+.confidence-fill {
+    height: 100%;
+    background: #22c55e;
+    border-radius: 10px;
+}
+
+.ai-source {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 12px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 10px;
+}
+
+.ai-source a {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+/* 手機版響應式設計 */
+@media (max-width: 600px) {
+    .ai-chat-card {
+        padding: 15px;
+    }
+
+    .chat-messages {
+        height: 350px;
+        padding: 12px;
+    }
+
+    .message-content {
+        max-width: 80%;
+        font-size: 14px;
+        padding: 12px;
+    }
+
+    #send-button {
+        padding: 15px 12px;
+    }
+
+    .ai-chat-header h2 {
+        font-size: 18px;
+    }
+}

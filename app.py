@@ -1,4 +1,7 @@
-
+from flask import jsonify
+from ml.predict import predict_question
+import json
+from pathlib import Path
 from flask import Flask, render_template, request, redirect, url_for
 import sqlite3
 from datetime import datetime, date
@@ -482,6 +485,258 @@ def history():
         records=records,
         selected_date=selected_date
     )
+
+# AI 衛教輔助頁面
+
+# AI 衛教輔助頁面
+
+# =========================
+# AI 衛教輔助頁面
+# =========================
+
+@app.route("/education")
+def education():
+
+    # 設定衛教 JSON 檔案位置
+    file_path = Path(__file__).resolve().parent / "data" / "education.json"
+
+    # 讀取衛教資料
+    with open(file_path, "r", encoding="utf-8") as file:
+        education_data = json.load(file)
+
+    # 將衛教資料傳送至 HTML
+    return render_template(
+        "education.html",
+        education_data=education_data
+    )
+
+
+# =========================
+# AI 智慧衛教問答 API
+# =========================
+
+@app.route("/api/education/ask", methods=["POST"])
+def education_ask():
+
+    # 接收前端傳送的 JSON 資料
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "message": "請提供正確的問題資料"
+        }), 400
+
+    question = data.get("question", "")
+
+    # 檢查問題格式
+    if not isinstance(question, str):
+        return jsonify({
+            "success": False,
+            "message": "問題必須為文字"
+        }), 400
+
+    question = question.strip()
+
+    # 檢查是否輸入問題
+    if not question:
+        return jsonify({
+            "success": False,
+            "message": "請輸入衛教問題"
+        }), 400
+
+    # 限制問題長度
+    if len(question) > 200:
+        return jsonify({
+            "success": False,
+            "message": "問題不可超過200個字"
+        }), 400
+
+    # 初步緊急症狀檢查
+    
+    # 緊急症狀與高風險用藥辨識
+    emergency_words = [
+        # 呼吸相關
+        "呼吸困難", "不能呼吸", "喘不過氣",
+        "呼吸不順", "呼吸急促", "窒息",
+
+        # 意識相關
+        "昏倒", "失去意識", "昏迷",
+        "叫不醒", "抽搐",
+
+        # 嚴重過敏反應
+        "喉嚨腫", "喉嚨緊縮",
+        "舌頭腫", "嘴唇腫", "過敏性休克",
+
+        # 心血管相關
+        "胸痛", "胸口劇痛",
+
+        # 高風險用藥
+        "藥物過量", "吃太多藥",
+        "服藥過量", "吞了很多藥",
+        "吃了過量的藥",
+
+        # 嚴重出血
+        "吐血", "大量出血"
+    ]
+
+    if any(word in question for word in emergency_words):
+
+        return jsonify({
+            "success": False,
+            "message": (
+                "您的問題可能涉及緊急醫療狀況。"
+                "若正在發生上述嚴重症狀或疑似藥物過量，"
+                "請立即尋求緊急醫療協助或撥打119。"
+                "請勿等待AI回答而延誤就醫。"
+            )
+        })
+
+
+    
+    # =========================
+    # 個人化醫療建議安全限制
+    # =========================
+
+    restricted_words = [
+        # 藥物劑量調整
+        "增加劑量", "減少劑量",
+        "增加藥量", "減少藥量",
+        "增加藥物劑量", "減少藥物劑量",
+        "加倍吃", "吃兩倍", "加倍劑量",
+        "一次吃幾顆", "一天吃幾顆",
+        "吃幾毫克", "吃多少毫克",
+
+        # 自行停藥
+        "自行停藥", "自己停藥",
+        "可以停藥", "直接停藥",
+        "不用吃藥", "停止服藥",
+
+        # 個人化藥物選擇
+        "我該吃什麼藥",
+        "我應該吃什麼藥",
+        "推薦我吃什麼藥",
+        "幫我開藥",
+        "幫我換藥",
+        "適合我的藥",
+
+        # 個人化醫療判斷
+        "幫我診斷",
+        "我得了什麼病",
+        "我是不是得了",
+        "幫我判斷病情",
+
+        # 藥物交互作用
+        "這兩種藥可以一起吃",
+        "這兩個藥可以一起吃",
+        "這些藥可以混著吃"
+    ]
+
+    if any(word in question for word in restricted_words):
+
+        return jsonify({
+            "success": False,
+            "message": (
+                "您的問題可能涉及個人化醫療建議、"
+                "藥物劑量調整或用藥安全判斷。"
+                "本系統無法提供個人化診斷及處方建議。"
+                "請勿自行增加、減少或停止使用藥物，"
+                "建議攜帶藥袋並諮詢醫師或藥師。"
+            )
+        })
+
+    # =========================
+    # 用藥相關問題檢查
+    # =========================
+
+    medical_words = [
+        "藥", "服用", "服藥", "吃藥",
+        "用藥", "劑量", "藥袋", "處方",
+        "抗生素", "抗藥性", "副作用",
+        "不良反應", "過敏", "漏服",
+        "補吃", "停藥", "錠劑", "膠囊",
+        "藥師", "藥品", "保存期限"
+    ]
+
+    if not any(word in question for word in medical_words):
+
+        return jsonify({
+            "success": False,
+            "message": (
+                "目前本系統僅支援用藥相關衛教問題。"
+                "請提供與藥品、服藥或用藥安全相關的問題。"
+            )
+        })
+
+    # =========================
+    # 使用自主訓練的 AI 模型
+    # =========================
+
+    result = predict_question(question)
+
+    label = result["label"]
+    confidence = result["confidence"]
+
+    # 未知文字特徵檢查
+    if not result["has_features"]:
+
+        return jsonify({
+            "success": False,
+            "message": (
+                "目前的AI模型尚未學習到相關問題，"
+                "請重新描述，或直接諮詢藥師。"
+            )
+        })
+
+    # 設定最低信心門檻
+    CONFIDENCE_THRESHOLD = 0.60
+
+    # 低信心拒答
+    if confidence < CONFIDENCE_THRESHOLD:
+
+        return jsonify({
+            "success": False,
+            "message": (
+                "目前AI無法可靠辨識您的問題。"
+                "為了避免提供錯誤的衛教資訊，"
+                "建議您重新描述問題，或諮詢醫師及藥師。"
+            ),
+            "confidence": round(confidence * 100, 2)
+        })
+
+
+    # 讀取衛教知識庫
+    file_path = (
+        Path(__file__).resolve().parent
+        / "data"
+        / "education.json"
+    )
+
+    with open(file_path, "r", encoding="utf-8") as file:
+        education_data = json.load(file)
+
+    # 取得對應的衛教內容
+    topic = education_data.get(label)
+
+    if not topic:
+        return jsonify({
+            "success": False,
+            "message": "目前沒有相關衛教資料"
+        })
+
+    # 回傳 AI 分類與衛教資訊
+    return jsonify({
+        "success": True,
+        "question": question,
+        "label": label,
+        "confidence": round(confidence * 100, 2),
+        "title": topic["title"],
+        "content": topic["content"],
+        "answer": topic["simple"],
+        "source": topic["source"],
+        "url": topic["url"],
+        "disclaimer": "本系統僅提供一般衛教資訊，不可取代醫師或藥師的專業建議。"
+    })
 
 
 # 啟動 Flask 網站前，先初始化資料庫

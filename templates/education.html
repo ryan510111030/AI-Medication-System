@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI 衛教輔助</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- 左側選單 -->
+    <aside class="sidebar">
+        <h2>💊 用藥小幫手</h2>
+        <p>AI Medication System</p>
+
+        <nav>
+            <a href="/">🏠 系統首頁</a>
+            <a href="/medication">💊 用藥清單</a>
+            <a href="/reminder">⏰ 用藥提醒</a>
+            <a href="/history">📅 歷史紀錄</a>
+            <a href="/education" class="active">🤖 AI 衛教</a>
+            <a href="#">📝 問題整理</a>
+        </nav>
+    </aside>
+
+    <!-- 主要內容 -->
+    <main class="main-content">
+
+        <header>
+            <h1>🤖 AI 衛教輔助</h1>
+            <p>讓專業醫療知識更容易理解</p>
+        </header>
+
+<!-- AI 智慧衛教聊天介面 -->
+<section class="welcome-card ai-chat-card">
+
+    <div class="ai-chat-header">
+        <div class="ai-chat-avatar">🤖</div>
+
+        <div>
+            <h2>AI 智慧衛教助手</h2>
+            <p>自主訓練機器學習模型 V1.0</p>
+        </div>
+    </div>
+
+    <!-- 聊天訊息顯示區域 -->
+    <div id="chat-messages" class="chat-messages">
+
+        <div class="chat-message bot-message">
+            <div class="message-avatar">🤖</div>
+
+            <div class="message-content">
+                您好！我是 AI 智慧衛教助手，
+                有什麼用藥相關問題想了解呢？
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 使用者問題輸入區域 -->
+    <div class="chat-input-area">
+
+        <input
+            type="text"
+            id="chat-input"
+            placeholder="請輸入您的用藥問題..."
+            maxlength="200"
+            autocomplete="off"
+        >
+
+        <button type="button" id="send-button">
+            傳送 ➤
+        </button>
+
+    </div>
+
+    <div class="chat-footer">
+        本系統僅提供一般衛教資訊，
+        不可取代醫師或藥師的專業建議。
+    </div>
+
+</section>
+
+        <!-- 衛教主題 -->
+        <section class="welcome-card">
+
+            <h2>📚 選擇衛教主題</h2>
+
+            <div class="form-group">
+                <label for="education-topic">
+                    請選擇想了解的衛教主題
+                </label>
+
+                <select id="education-topic">
+                    <option value="">請選擇主題</option>
+                    <option value="safe-use">正確用藥觀念</option>
+                    <option value="storage">藥品保存方式</option>
+                    <option value="instructions">如何閱讀藥袋資訊</option>
+                    <option value="antibiotics">抗生素用藥觀念</option>
+                    <option value="side-effects">藥品副作用認識</option>
+                    <option value="missed-dose">忘記服藥的注意事項</option>
+                </select>
+            </div>
+
+        </section>
+
+        <!-- 原始衛教內容 -->
+        <section class="welcome-card medication-list">
+
+            <h2>📄 原始衛教內容</h2>
+
+            <div class="education-content"
+                 id="original-content">
+
+                <p>請先選擇上方的衛教主題。</p>
+
+            </div>
+
+        </section>
+
+        <!-- AI 衛教說明 -->
+        <section class="welcome-card medication-list">
+
+            <h2>✨ AI 簡易說明</h2>
+
+            <div class="education-content"
+                 id="ai-content">
+
+                <p>這裡將顯示 AI 整理後的白話文說明。</p>
+
+            </div>
+
+        </section>
+
+        <!-- 資料來源 -->
+        <section class="welcome-card medication-list">
+
+            <h2>🔗 衛教資料來源</h2>
+
+            <div id="education-source">
+
+                <p>選擇衛教主題後將顯示相關資料來源。</p>
+
+            </div>
+
+        </section>
+
+        <!-- 注意事項 -->
+        <section class="welcome-card medication-list">
+
+            <h2>⚠️ 使用注意事項</h2>
+
+            <p>
+                本系統僅提供一般衛教資訊，
+                AI 生成內容可能存在錯誤，
+                不可取代醫師或藥師的專業建議。
+            </p>
+
+            <p>
+                請勿自行停藥、增加或減少藥物劑量。
+                如有用藥疑問，請諮詢醫療專業人員。
+            </p>
+
+        </section>
+
+        <footer>
+            AI 智慧用藥管理與衛教輔助系統
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- 衛教 JSON 資料 -->
+<script id="education-data" type="application/json">
+    {{ education_data | tojson }}
+</script>
+
+<script>
+    // 讀取 Flask 傳送的衛教資料
+    const educationData = JSON.parse(
+        document.getElementById("education-data").textContent
+    );
+
+    // 取得網頁元素
+    const topicSelect = document.getElementById("education-topic");
+    const originalContent = document.getElementById("original-content");
+    const aiContent = document.getElementById("ai-content");
+    const educationSource = document.getElementById("education-source");
+
+    // 監聽衛教主題切換
+    topicSelect.addEventListener("change", function () {
+
+        const selectedTopic = this.value;
+        const data = educationData[selectedTopic];
+
+        // 尚未選擇主題
+        if (!data) {
+            originalContent.textContent = "請先選擇上方的衛教主題。";
+            aiContent.textContent = "這裡將顯示白話文說明。";
+            educationSource.textContent = "選擇衛教主題後將顯示相關資料來源。";
+            return;
+        }
+
+        // 顯示原始衛教內容
+        originalContent.textContent = data.content;
+
+        // 顯示白話文說明
+        aiContent.textContent = data.simple;
+
+        // 顯示衛教資料來源
+        educationSource.textContent = "";
+
+        const sourceLink = document.createElement("a");
+        sourceLink.href = data.url;
+        sourceLink.textContent = data.source;
+        sourceLink.target = "_blank";
+        sourceLink.rel = "noopener noreferrer";
+
+        educationSource.appendChild(sourceLink);
+    });
+</script>
+
+<script>
+    const chatInput = document.getElementById("chat-input");
+    const sendButton = document.getElementById("send-button");
+    const chatMessages = document.getElementById("chat-messages");
+
+    // 新增聊天訊息
+    function addChatMessage(message, type) {
+
+        const messageDiv = document.createElement("div");
+        messageDiv.className = `chat-message ${type}-message`;
+
+        if (type === "bot") {
+            const avatar = document.createElement("div");
+            avatar.className = "message-avatar";
+            avatar.textContent = "🤖";
+            messageDiv.appendChild(avatar);
+        }
+
+        const content = document.createElement("div");
+        content.className = "message-content";
+        content.textContent = message;
+
+        messageDiv.appendChild(content);
+        chatMessages.appendChild(messageDiv);
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        return messageDiv;
+    }
+
+
+    // 顯示 AI 衛教回答
+    function showAIAnswer(data) {
+
+        const messageDiv = addChatMessage("", "bot");
+
+        const content = messageDiv.querySelector(".message-content");
+
+        // 衛教主題
+        const title = document.createElement("div");
+        title.className = "ai-answer-title";
+        title.textContent = data.title;
+
+        // 衛教回答
+        const answer = document.createElement("div");
+        answer.textContent = data.answer;
+
+        // 模型信心分數
+        const confidence = document.createElement("div");
+        confidence.className = "ai-confidence";
+        confidence.textContent =
+            `AI 分類信心分數：${data.confidence}%`;
+
+        // 信心分數進度條
+        const bar = document.createElement("div");
+        bar.className = "confidence-bar";
+
+        const fill = document.createElement("div");
+        fill.className = "confidence-fill";
+        fill.style.width =
+            `${Math.max(0, Math.min(100, Number(data.confidence) || 0))}%`;
+
+        bar.appendChild(fill);
+
+        // 資料來源
+        const source = document.createElement("div");
+        source.className = "ai-source";
+        source.textContent = "資料來源：" + data.source;
+
+        // 建立資料來源連結
+        if (data.url) {
+
+            try {
+                const url = new URL(data.url);
+
+                if (url.protocol === "https:" ||
+                    url.protocol === "http:") {
+
+                    const link = document.createElement("a");
+
+                    link.href = url.href;
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+                    link.textContent = " 查看原始資料";
+
+                    source.appendChild(link);
+                }
+
+            } catch (error) {
+                console.log("資料來源網址格式錯誤");
+            }
+        }
+
+        // 衛教注意事項
+        const disclaimer = document.createElement("div");
+        disclaimer.className = "ai-source";
+        disclaimer.textContent = data.disclaimer;
+
+        content.appendChild(title);
+        content.appendChild(answer);
+        content.appendChild(confidence);
+        content.appendChild(bar);
+        content.appendChild(source);
+        content.appendChild(disclaimer);
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+
+    // 傳送問題給 Flask API
+    async function sendQuestion() {
+
+        if (sendButton.disabled) {
+            return;
+        }
+
+        const question = chatInput.value.trim();
+
+        if (!question) {
+            chatInput.focus();
+            return;
+        }
+
+        // 顯示使用者問題
+        addChatMessage(question, "user");
+
+        chatInput.value = "";
+        chatInput.disabled = true;
+        sendButton.disabled = true;
+        sendButton.textContent = "處理中...";
+
+        // 顯示等待訊息
+        const loadingMessage = addChatMessage(
+            "正在分析您的問題...",
+            "bot"
+        );
+
+        try {
+
+            const response = await fetch(
+                "/api/education/ask",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        question: question
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            loadingMessage.remove();
+
+            if (response.ok && data.success) {
+
+                showAIAnswer(data);
+
+            } else {
+
+                addChatMessage(
+                    data.message || "目前無法回答您的問題。",
+                    "bot"
+                );
+            }
+
+        } catch (error) {
+
+            loadingMessage.remove();
+
+            addChatMessage(
+                "系統連線失敗，請稍後再試。",
+                "bot"
+            );
+
+            console.error(error);
+
+        } finally {
+
+            chatInput.disabled = false;
+            sendButton.disabled = false;
+            sendButton.textContent = "傳送 ➤";
+
+            chatInput.focus();
+        }
+    }
+
+
+    // 點擊傳送按鈕
+    sendButton.addEventListener("click", sendQuestion);
+
+
+    // 按下 Enter 傳送問題
+    chatInput.addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter" && !event.isComposing) {
+
+            event.preventDefault();
+            sendQuestion();
+        }
+    });
+
+</script>
+
+</body>
+</html>
